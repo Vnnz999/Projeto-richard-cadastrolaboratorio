@@ -1,0 +1,9 @@
+# Todas as requisições que não correspondem a um arquivo real são
+# encaminhadas para o front controller, que resolve a rota da API.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^ index.php [QSA,L]
+</IfModule>

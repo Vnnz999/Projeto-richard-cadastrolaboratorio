@@ -1,0 +1,11 @@
+{
+  "name": "crud-pessoas-frontend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Frontend estático do CRUD de pessoas, sem dependências de runtime.",
+  "scripts": {
+    "test": "node tests/rodar.js",
+    "test:bun": "bun tests/rodar.js"
+  }
+}

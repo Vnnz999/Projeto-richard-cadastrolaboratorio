@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#b51f32">
+  <meta name="description" content="Cadastro e reserva de laboratórios de informática.">
+  <title>Laboratórios da instituição</title>
+  <link rel="stylesheet" href="./css/style.css?v=11">
+</head>
+<body>
+  <header class="topo">
+    <div class="topo-conteudo">
+      <div>
+        <h1>Gerenciamento de Laboratórios</h1>
+        <p>Cadastro de laboratórios, equipamentos e reservas de aulas.</p>
+      </div>
+      <nav class="abas" aria-label="Seções do sistema">
+        <button class="aba ativa" type="button" data-view="laboratorios">1 · Laboratórios</button>
+        <button class="aba" type="button" data-view="reservas">2 · Reservas e agenda</button>
+        <button class="aba" type="button" data-view="cadastros">3 · Cadastros</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="conteudo">
+    <div id="mensagem" class="mensagem" role="status" aria-live="polite" hidden></div>
+
+    <section class="view ativa" id="view-laboratorios">
+      <section class="painel">
+        <div class="painel-titulo">
+          <div><h2 id="titulo-form-laboratorio">Novo laboratório</h2><p>Preencha os dados principais do ambiente.</p></div>
+          <span class="obrigatorios"><b>*</b> Campos obrigatórios</span>
+        </div>
+        <form id="form-laboratorio">
+          <input type="hidden" name="id">
+          <div class="grade grade-laboratorio">
+            <label class="campo"><span>Nome / identificação <b>*</b></span><input name="nome" maxlength="100" placeholder="Laboratório 1B" required></label>
+            <label class="campo"><span>Bloco / localização <b>*</b></span><input name="bloco" maxlength="100" placeholder="Bloco B" required></label>
+            <label class="campo"><span>Capacidade de alunos <b>*</b></span><input name="capacidade" type="number" min="1" required></label>
+            <label class="campo"><span>Situação</span><select name="situacao"><option value="disponivel">Disponível</option><option value="indisponivel">Indisponível</option><option value="manutencao">Em manutenção</option></select></label>
+            <label class="campo campo-largo"><span>Descrição</span><input name="descricao" maxlength="500" placeholder="Descrição do espaço"></label>
+            <fieldset class="campo campo-largo"><legend>Softwares instalados no laboratório</legend><div id="softwares-laboratorio" class="opcoes"></div></fieldset>
+          </div>
+          <div class="acoes-form">
+            <button class="botao primario" type="submit">Cadastrar laboratório</button>
+            <button class="botao secundario" id="cancelar-laboratorio" type="button" hidden>Cancelar edição</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="painel">
+        <div class="painel-titulo">
+          <h2>Laboratórios cadastrados</h2>
+          <label class="busca"><span aria-hidden="true">⌕</span><input id="buscar-laboratorio" type="search" placeholder="Pesquisar por nome ou bloco..."></label>
+        </div>
+        <div class="tabela-wrap">
+          <table>
+            <thead><tr><th>LABORATÓRIO</th><th>LOCALIZAÇÃO</th><th>CAPACIDADE</th><th>COMPUTADORES</th><th>SITUAÇÃO</th><th>SOFTWARES</th><th>AÇÕES</th></tr></thead>
+            <tbody id="lista-laboratorios"></tbody>
+          </table>
+        </div>
+        <p id="vazio-laboratorios" class="vazio" hidden>Nenhum laboratório cadastrado.</p>
+      </section>
+
+      <details class="painel painel-detalhe">
+        <summary><span><strong>Catálogo de softwares</strong><small>Adicione os programas disponíveis para associar aos laboratórios.</small></span><span class="seta">⌄</span></summary>
+        <form id="form-software" class="grade grade-software">
+          <input type="hidden" name="id">
+          <label class="campo"><span>Nome do software <b>*</b></span><input name="nome" maxlength="100" placeholder="Visual Studio Code" required></label>
+          <label class="campo"><span>Descrição</span><input name="descricao" maxlength="300" placeholder="Uso ou versão instalada"></label>
+          <div class="acoes-form"><button class="botao primario" type="submit">Adicionar software</button><button class="botao secundario" id="cancelar-software" type="button" hidden>Cancelar edição</button></div>
+        </form>
+        <div id="lista-softwares" class="lista-itens"></div>
+      </details>
+    </section>
+
+    <section class="view" id="view-reservas">
+      <section class="painel">
+        <div class="painel-titulo"><div><h2>Nova reserva</h2><p>Informe os dados da aula para consultar os laboratórios compatíveis.</p></div></div>
+        <form id="form-reserva">
+          <div class="grade">
+            <label class="campo"><span>Professor responsável <b>*</b></span><select name="professor_id" id="professor-reserva" required><option value="">Selecione o professor</option></select></label>
+            <label class="campo"><span>Data <b>*</b></span><input name="data" type="date" required></label>
+            <label class="campo"><span>Quantidade de alunos <b>*</b></span><input name="quantidade_alunos" type="number" min="1" required></label>
+            <label class="campo"><span>Disciplina <b>*</b></span><input name="disciplina" maxlength="120" placeholder="Ex.: Programação Web" required></label>
+            <label class="campo"><span>Finalidade</span><input name="finalidade" maxlength="500" placeholder="Descrição da aula"></label>
+            <fieldset class="campo campo-largo"><legend>Softwares necessários</legend><div id="softwares-reserva" class="opcoes"></div></fieldset>
+          </div>
+          <p class="nota-periodo">A reserva usa automaticamente todo o horário de funcionamento do dia selecionado.</p>
+          <div class="acoes-form"><button class="botao primario" type="submit">Consultar laboratórios disponíveis</button></div>
+        </form>
+        <div id="resultado-disponibilidade" class="resultados"><p class="vazio">Preencha os requisitos para procurar um laboratório.</p></div>
+      </section>
+
+      <section class="painel">
+        <div class="painel-titulo"><div><h2>Reservas cadastradas</h2><p>Reservas pendentes, aprovadas e canceladas.</p></div><label class="busca busca-data"><span>Data</span><input id="filtro-data-reserva" type="date"></label></div>
+        <div class="tabela-wrap">
+          <table><thead><tr><th>DATA</th><th>PERÍODO</th><th>LABORATÓRIO</th><th>PROFESSOR</th><th>DISCIPLINA</th><th>ALUNOS</th><th>SITUAÇÃO</th><th>AÇÕES</th></tr></thead><tbody id="lista-reservas"></tbody></table>
+        </div>
+        <p id="vazio-reservas" class="vazio" hidden>Nenhuma reserva cadastrada.</p>
+      </section>
+
+      <section class="painel">
+        <div class="agenda-cabecalho">
+          <div><span class="agenda-etiqueta">AGENDA INSTITUCIONAL</span><h2>Calendário de reservas</h2><p>Veja a ocupação por dia; selecione uma data para consultar ou reservar.</p></div>
+          <div class="agenda-navegacao"><button class="agenda-seta" type="button" data-mes="-1" aria-label="Mês anterior">‹</button><strong id="mes-calendario"></strong><button class="agenda-seta" type="button" data-mes="1" aria-label="Próximo mês">›</button></div>
+        </div>
+        <div class="agenda-legenda"><span><i class="legenda-hoje"></i>Hoje</span><span><i class="legenda-reserva"></i>Com reservas</span><span><i class="legenda-livre"></i>Sem reservas</span></div>
+        <div id="calendario" class="calendario"></div>
+        <section id="agenda-dia" class="agenda-dia" aria-live="polite"></section>
+      </section>
+
+      <section class="painel">
+        <div class="painel-titulo"><div><h2>Horários semanais disponíveis</h2></div></div>
+        <form id="form-horario" class="grade grade-horario">
+          <input type="hidden" name="id">
+          <label class="campo"><span>Dia da semana <b>*</b></span><select name="dia_semana" required><option value="">Selecione</option><option value="1">Segunda-feira</option><option value="2">Terça-feira</option><option value="3">Quarta-feira</option><option value="4">Quinta-feira</option><option value="5">Sexta-feira</option><option value="6">Sábado</option><option value="7">Domingo</option></select></label>
+          <label class="campo"><span>Início <b>*</b></span><input name="inicio" type="time" required></label>
+          <label class="campo"><span>Término <b>*</b></span><input name="fim" type="time" required></label>
+          <div class="acoes-form"><button class="botao primario" type="submit">Adicionar horário</button><button class="botao secundario" id="cancelar-horario" type="button" hidden>Cancelar edição</button></div>
+        </form>
+        <div class="tabela-wrap">
+          <table><thead><tr><th>DIA</th><th>INÍCIO</th><th>TÉRMINO</th><th>SITUAÇÃO</th><th>AÇÕES</th></tr></thead><tbody id="lista-horarios"></tbody></table>
+        </div>
+        <p id="vazio-horarios" class="vazio" hidden>Nenhum horário configurado. Cadastre os períodos semanais antes de reservar.</p>
+      </section>
+    </section>
+
+    <section class="view" id="view-cadastros">
+      <section class="painel">
+        <div class="painel-titulo"><div><h2>Cadastro de professores</h2><p>Gerencie os professores que poderão solicitar reservas.</p></div><span class="obrigatorios"><b>*</b> Campos obrigatórios</span></div>
+        <form id="form-professor">
+          <input type="hidden" name="id">
+          <div class="grade">
+            <label class="campo"><span>Nome completo <b>*</b></span><input name="nome" maxlength="120" required></label>
+            <label class="campo"><span>CPF <b>*</b></span><input name="cpf" maxlength="14" placeholder="000.000.000-00" required></label>
+            <label class="campo"><span>RG</span><input name="rg" maxlength="20" placeholder="Opcional"></label>
+            <label class="campo"><span>Nome da genitora <b>*</b></span><input name="nome_genitora" maxlength="120" required></label>
+            <label class="campo"><span>E-mail</span><input name="email" type="email" maxlength="254" placeholder="Opcional"></label>
+          </div>
+          <div class="acoes-form"><button class="botao primario" type="submit">Cadastrar professor</button><button class="botao secundario" id="cancelar-professor" type="button" hidden>Cancelar edição</button></div>
+        </form>
+      </section>
+      <section class="painel">
+        <div class="painel-titulo"><div><h2>Professores cadastrados</h2><p>Lista de docentes disponíveis para as reservas.</p></div></div>
+        <div class="tabela-wrap">
+          <table><thead><tr><th>NOME</th><th>CPF</th><th>RG</th><th>E-MAIL</th><th>SITUAÇÃO</th><th>AÇÕES</th></tr></thead><tbody id="lista-professores"></tbody></table>
+        </div>
+        <p id="vazio-professores" class="vazio" hidden>Nenhum professor cadastrado.</p>
+      </section>
+    </section>
+  </main>
+
+  <footer class="rodape">Sistema de gerenciamento e reserva de laboratórios de informática</footer>
+
+  <dialog id="dialog-reserva" class="dialog">
+    <div class="painel-titulo"><div><h2>Editar reserva</h2><p>Altere professor, sala, data ou disciplina. O período é recalculado automaticamente.</p></div><button class="botao-fechar" id="fechar-reserva" type="button" aria-label="Fechar">×</button></div>
+    <form id="form-editar-reserva">
+      <input type="hidden" name="id">
+      <div class="grade">
+        <label class="campo"><span>Professor <b>*</b></span><select name="professor_id" required></select></label>
+        <label class="campo"><span>Laboratório <b>*</b></span><select name="laboratorio_id" required></select></label>
+        <label class="campo"><span>Data <b>*</b></span><input name="data" type="date" required></label>
+        <label class="campo"><span>Situação</span><select name="status"><option value="pendente">Pendente</option><option value="aprovada">Aprovada</option><option value="cancelada">Cancelada</option></select></label>
+        <label class="campo"><span>Disciplina <b>*</b></span><input name="disciplina" maxlength="120" required></label>
+        <label class="campo"><span>Quantidade de alunos <b>*</b></span><input name="quantidade_alunos" type="number" min="1" required></label>
+        <label class="campo campo-largo"><span>Finalidade</span><input name="finalidade" maxlength="500"></label>
+      </div>
+      <div class="acoes-form"><button class="botao primario" type="submit">Salvar alterações</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="dialog-computadores" class="dialog">
+    <div class="painel-titulo"><div><h2 id="titulo-computadores">Computadores do laboratório</h2><p>Especificações e softwares instalados em cada máquina.</p></div><button class="botao-fechar" id="fechar-computadores" type="button" aria-label="Fechar">×</button></div>
+    <form id="form-computador">
+      <input type="hidden" name="laboratorio_id"><input type="hidden" name="id">
+      <div class="grade">
+        <label class="campo"><span>Identificação <b>*</b></span><input name="identificacao" required></label>
+        <label class="campo"><span>Configuração do computador <b>*</b></span><select name="perfil_configuracao" id="perfil-configuracao">
+          <option value="padrao">Padrão da instituição · Core i5, 16 GB</option>
+          <option value="basico">Básica · Core i3, 8 GB</option>
+          <option value="avancado">Avançada · Core i7, 32 GB, RTX</option>
+          <option value="personalizado">Personalizada</option>
+        </select></label>
+        <label class="campo"><span>Estado</span><select name="estado"><option value="funcionando">Funcionando</option><option value="problema">Com problema</option><option value="manutencao">Em manutenção</option></select></label>
+        <details id="configuracao-personalizada" class="config-personalizada campo-largo">
+          <summary>Ver ou ajustar especificações</summary>
+          <div class="grade">
+            <label class="campo"><span>Processador</span><input name="processador" required></label>
+            <label class="campo"><span>Memória RAM</span><input name="memoria_ram" required></label>
+            <label class="campo"><span>Armazenamento</span><input name="armazenamento" required></label>
+            <label class="campo"><span>Placa de vídeo</span><input name="placa_video"></label>
+            <label class="campo"><span>Sistema operacional</span><input name="sistema_operacional" required></label>
+          </div>
+        </details>
+        <fieldset class="campo campo-largo"><legend>Softwares instalados</legend><div id="softwares-computador" class="opcoes"></div></fieldset>
+      </div>
+      <div class="acoes-form"><button class="botao primario" type="submit">Salvar computador</button><button class="botao secundario" id="cancelar-computador" type="button" hidden>Cancelar edição</button></div>
+    </form>
+    <div class="tabela-wrap"><table><thead><tr><th>MÁQUINA</th><th>CONFIGURAÇÃO</th><th>ESTADO</th><th>SOFTWARES</th><th>AÇÕES</th></tr></thead><tbody id="lista-computadores"></tbody></table></div>
+    <p id="vazio-computadores" class="vazio" hidden>Nenhum computador cadastrado neste laboratório.</p>
+  </dialog>
+
+  <script type="module" src="./js/app-labora.js?v=4"></script>
+</body>
+</html>

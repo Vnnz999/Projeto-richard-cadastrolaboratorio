@@ -1,0 +1,16 @@
+# Banco de dados local (quando a API roda fora do Docker)
+backend/var/
+*.sqlite
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+
+# Sistema operacional / editores
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Livro: saída do build. Só o PDF final é versionado.
+livro/build/*
+!livro/build/livro.pdf

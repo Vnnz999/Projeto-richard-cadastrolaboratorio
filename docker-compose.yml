@@ -1,0 +1,73 @@
+name: crud-pessoas
+
+services:
+  backend:
+    build:
+      context: ./backend
+    environment:
+      DB_PATH: /var/lib/crud-pessoas/pessoas.sqlite
+      CORS_ALLOWED_ORIGINS: "http://localhost:8080,http://127.0.0.1:8080"
+    ports:
+      - "${API_PORT:-8081}:80"
+    volumes:
+      - backend-data:/var/lib/crud-pessoas
+    healthcheck:
+      test:
+        - CMD
+        - php
+        - -r
+        - "exit(@file_get_contents('http://127.0.0.1/health') === false ? 1 : 0);"
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+
+  frontend:
+    build:
+      context: ./frontend
+    ports:
+      - "${FRONTEND_PORT:-8080}:80"
+    volumes:
+      - ./frontend/public:/usr/local/apache2/htdocs:ro
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://127.0.0.1/"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  # Suítes automatizadas: `docker compose --profile testes run --rm unidade`
+  # (unidade + contrato, sem rede) e `... run --rm testes` (HTTP no container).
+  unidade:
+    image: php:8.3-cli
+    profiles: ["testes"]
+    volumes:
+      - ./backend:/app:ro
+    command: php /app/tests/unidade.php
+
+  testes:
+    image: php:8.3-cli
+    profiles: ["testes"]
+    depends_on:
+      backend:
+        condition: service_healthy
+    environment:
+      APP_URL: http://backend
+      ORIGEM_PERMITIDA: http://localhost:8080
+    volumes:
+      - ./backend:/app:ro
+    command: php /app/tests/rodar.php
+
+  # Suíte do frontend: Node puro, sem npm install — só os arquivos montados.
+  frontend-testes:
+    image: node:22-alpine
+    profiles: ["testes"]
+    working_dir: /app
+    volumes:
+      - ./frontend:/app:ro
+    command: node tests/rodar.js
+
+volumes:
+  backend-data:
