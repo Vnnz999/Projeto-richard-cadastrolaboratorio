@@ -1,0 +1,511 @@
+/* Estilo de impressão do livro.
+ *
+ * Alvo: WeasyPrint (paged media). Só usa propriedades que ele implementa:
+ * @page com margin boxes, string-set/string(), target-counter(), leader(),
+ * hifenização automática (hyphens: auto + lang="pt-BR").
+ *
+ * Tipografia: Liberation Serif no corpo, Liberation Sans nos títulos,
+ * DejaVu Sans Mono no código. Tudo instalado na imagem (sem CDN, sem
+ * dependência de rede no momento do build).
+ */
+
+/* ---------------------------------------------------------------- página */
+
+@page {
+  size: A4;
+  margin: 22mm 20mm 24mm 20mm;
+
+  @top-right {
+    content: string(capitulo);
+    font-family: "Liberation Sans", sans-serif;
+    font-size: 7.5pt;
+    color: #8a8a8a;
+  }
+
+  @bottom-center {
+    content: counter(page);
+    font-family: "Liberation Sans", sans-serif;
+    font-size: 8.5pt;
+    color: #6b6b6b;
+  }
+}
+
+/* Capa e páginas de abertura: sem cabeçalho, sem número. */
+@page :first {
+  margin: 40mm 22mm 24mm 22mm;
+
+  @top-right { content: none; }
+  @bottom-center { content: none; }
+}
+
+/* Página em branco inserida por quebra de seção também fica limpa. */
+@page :blank {
+  @top-right { content: none; }
+  @bottom-center { content: none; }
+}
+
+/* ---------------------------------------------------------------- corpo */
+
+html {
+  font-family: "Liberation Serif", serif;
+  font-size: 10.5pt;
+  line-height: 1.45;
+  color: #1b1b1b;
+}
+
+body {
+  margin: 0;
+  text-align: justify;
+  hyphens: auto;
+  hyphenate-limit-chars: 7 3 3;
+  hyphenate-limit-zone: 6%;
+  orphans: 2;
+  widows: 2;
+}
+
+p {
+  margin: 0 0 0.65em 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+strong { font-weight: 700; }
+
+em { font-style: italic; }
+
+/* ---------------------------------------------------------------- títulos */
+
+h1 {
+  break-before: page;
+  font-family: "Liberation Sans", sans-serif;
+  font-size: 21pt;
+  line-height: 1.15;
+  font-weight: 700;
+  color: #0b4f61;
+  margin: 0 0 0.15em 0;
+  padding-bottom: 0.25em;
+  border-bottom: 2.5pt solid #0b4f61;
+  string-set: capitulo content(text);
+  text-align: left;
+  hyphens: none;
+}
+
+h2 {
+  break-after: avoid;
+  font-family: "Liberation Sans", sans-serif;
+  font-size: 13.5pt;
+  line-height: 1.25;
+  color: #0b4f61;
+  margin: 1.5em 0 0.35em 0;
+  text-align: left;
+  hyphens: none;
+}
+
+h3 {
+  break-after: avoid;
+  font-family: "Liberation Sans", sans-serif;
+  font-size: 11.2pt;
+  margin: 1.2em 0 0.3em 0;
+  text-align: left;
+  hyphens: none;
+}
+
+h4 {
+  break-after: avoid;
+  font-family: "Liberation Sans", sans-serif;
+  font-size: 10.2pt;
+  font-style: italic;
+  margin: 1em 0 0.25em 0;
+  text-align: left;
+}
+
+h1 + p, h2 + p, h3 + p { text-indent: 0; }
+
+/* ---------------------------------------------------------------- folha de rosto */
+
+#title-block-header {
+  break-after: page;
+  text-align: left;
+}
+
+#title-block-header h1.title {
+  break-before: auto;
+  border: none;
+  font-size: 27pt;
+  line-height: 1.15;
+  margin: 0 0 0.2em 0;
+  padding: 0;
+  string-set: none;
+}
+
+#title-block-header p.subtitle {
+  font-family: "Liberation Sans", sans-serif;
+  font-size: 13pt;
+  color: #444;
+  margin: 0 0 3em 0;
+}
+
+#title-block-header p.author {
+  font-size: 12pt;
+  margin: 0 0 0.2em 0;
+}
+
+#title-block-header p.date {
+  font-size: 10pt;
+  color: #666;
+  margin: 0;
+}
+
+/* ---------------------------------------------------------------- sumário */
+
+#TOC {
+  break-before: page;
+  break-after: page;
+}
+
+#TOC h2 {
+  font-size: 21pt;
+  border-bottom: 2.5pt solid #0b4f61;
+  padding-bottom: 0.25em;
+  margin: 0 0 1em 0;
+}
+
+#TOC ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+#TOC > ul > li {
+  font-family: "Liberation Sans", sans-serif;
+  font-size: 10pt;
+  font-weight: 700;
+  margin: 0.6em 0 0.2em 0;
+}
+
+#TOC ul ul {
+  margin: 0.15em 0 0.25em 0;
+  padding-left: 1.2em;
+}
+
+#TOC ul ul li {
+  font-weight: 400;
+  font-size: 9.2pt;
+  color: #333;
+  margin: 0.1em 0;
+}
+
+/* Número de página real, alinhado à direita com pontilhado. */
+#TOC a::after {
+  content: leader(". ") target-counter(attr(href), page);
+  font-family: "Liberation Sans", sans-serif;
+  font-size: 9pt;
+  color: #555;
+}
+
+/* ---------------------------------------------------------------- código */
+
+code {
+  font-family: "DejaVu Sans Mono", monospace;
+  font-size: 8.8pt;
+  background: #f1f4f5;
+  padding: 0.05em 0.25em;
+  border-radius: 2pt;
+  hyphens: none;
+}
+
+pre {
+  font-family: "DejaVu Sans Mono", monospace;
+  font-size: 8pt;
+  line-height: 1.35;
+  background: #f7f9fa;
+  border-left: 2.5pt solid #0b4f61;
+  padding: 6pt 8pt;
+  margin: 0.7em 0 0.9em 0;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  text-align: left;
+  hyphens: none;
+}
+
+pre code {
+  font-size: inherit;
+  background: none;
+  padding: 0;
+  border-radius: 0;
+}
+
+/* Bloco de código curto não deve ser cortado entre páginas. */
+pre:not(.longo) {
+  break-inside: avoid;
+}
+
+/* Listagem maior que uma página: permite quebrar, sem órfãos feios. */
+pre.longo {
+  break-inside: auto;
+  orphans: 5;
+  widows: 5;
+}
+
+/* Legenda de listagem: não se separa do bloco de código que vem abaixo. */
+.legenda {
+  page-break-after: avoid;
+}
+
+/* Rótulo do arquivo acima do código: ```` {.php caption="src/..."} ```  */
+pre > code[data-caption]::before { content: none; }
+
+figcaption, .listing-caption {
+  font-family: "Liberation Sans", sans-serif;
+  font-size: 8pt;
+  color: #5c6b70;
+  text-align: left;
+  margin: -0.6em 0 1em 0;
+}
+
+/* ---------------------------------------------------------------- caixas */
+
+/* Fenced divs do pandoc: ::: conceito, ::: armadilha, ::: maos ... */
+
+.conceito,
+.principio,
+.armadilha,
+.maos,
+.nota,
+.exercicio {
+  break-inside: avoid;
+  margin: 0.9em 0 1em 0;
+  padding: 7pt 9pt;
+  font-size: 9.8pt;
+  text-align: left;
+  hyphens: auto;
+}
+
+.conceito > :first-child,
+.principio > :first-child,
+.armadilha > :first-child,
+.maos > :first-child,
+.nota > :first-child,
+.exercicio > :first-child {
+  margin-top: 0;
+}
+
+.conceito > :last-child,
+.principio > :last-child,
+.armadilha > :last-child,
+.maos > :last-child,
+.nota > :last-child,
+.exercicio > :last-child {
+  margin-bottom: 0;
+}
+
+.conceito {
+  background: #eef5f7;
+  border-left: 3pt solid #0b4f61;
+}
+
+.conceito::before {
+  content: "CONCEITO";
+  display: block;
+  font-family: "Liberation Sans", sans-serif;
+  font-size: 7.5pt;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #0b4f61;
+  margin-bottom: 3pt;
+}
+
+.principio {
+  background: #f7f1e3;
+  border-left: 3pt solid #7a5a1e;
+}
+
+.principio::before {
+  content: "PRINCÍPIO";
+  display: block;
+  font-family: "Liberation Sans", sans-serif;
+  font-size: 7.5pt;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #7a5a1e;
+  margin-bottom: 3pt;
+}
+
+.armadilha {
+  background: #fdf3ec;
+  border-left: 3pt solid #b4551f;
+}
+
+.armadilha::before {
+  content: "ARMADILHA";
+  display: block;
+  font-family: "Liberation Sans", sans-serif;
+  font-size: 7.5pt;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #b4551f;
+  margin-bottom: 3pt;
+}
+
+.maos {
+  background: #f3f6f1;
+  border-left: 3pt solid #4a6b32;
+}
+
+.maos::before {
+  content: "MÃO NA MASSA";
+  display: block;
+  font-family: "Liberation Sans", sans-serif;
+  font-size: 7.5pt;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #4a6b32;
+  margin-bottom: 3pt;
+}
+
+.nota {
+  background: #f6f6f4;
+  border-left: 3pt solid #8a8a8a;
+}
+
+.nota::before {
+  content: "NOTA";
+  display: block;
+  font-family: "Liberation Sans", sans-serif;
+  font-size: 7.5pt;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #6b6b6b;
+  margin-bottom: 3pt;
+}
+
+.exercicio {
+  background: #f4f1f8;
+  border-left: 3pt solid #5b3f86;
+}
+
+.exercicio::before {
+  content: "EXERCÍCIOS";
+  display: block;
+  font-family: "Liberation Sans", sans-serif;
+  font-size: 7.5pt;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #5b3f86;
+  margin-bottom: 3pt;
+}
+
+/* ---------------------------------------------------------------- listas */
+
+ul, ol {
+  margin: 0.4em 0 0.8em 0;
+  padding-left: 1.4em;
+  text-align: left;
+}
+
+li {
+  margin: 0.18em 0;
+}
+
+li > p {
+  margin: 0 0 0.3em 0;
+}
+
+/* ---------------------------------------------------------------- tabelas */
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: "Liberation Sans", sans-serif;
+  font-size: 8.6pt;
+  margin: 0.7em 0 1em 0;
+  text-align: left;
+  hyphens: none;
+}
+
+caption {
+  caption-side: top;
+  break-after: avoid;
+  font-family: "Liberation Sans", sans-serif;
+  font-size: 8pt;
+  color: #5c6b70;
+  text-align: left;
+  padding-bottom: 3pt;
+}
+
+th {
+  background: #e7eff2;
+  font-weight: 700;
+  border-bottom: 1pt solid #0b4f61;
+}
+
+th, td {
+  padding: 3.5pt 5pt;
+  vertical-align: top;
+}
+
+tbody tr:nth-child(even) {
+  background: #fafbfb;
+}
+
+/* Tabela curta que não deve quebrar entre páginas: `: legenda {.inteira}`. */
+table.inteira {
+  break-inside: avoid;
+}
+
+/* ---------------------------------------------------------------- extras */
+
+blockquote {
+  margin: 0.8em 0 1em 1.2em;
+  padding-left: 0.9em;
+  border-left: 2pt solid #cfd8db;
+  color: #333;
+  font-style: italic;
+}
+
+hr {
+  border: none;
+  border-top: 0.6pt solid #d5dcde;
+  margin: 1.4em 0;
+}
+
+img, svg {
+  max-width: 100%;
+  break-inside: avoid;
+}
+
+figure {
+  margin: 1em 0;
+  break-inside: avoid;
+}
+
+/* Bloco ASCII (diagramas em <pre>) sem fundo, para parecer figura. */
+pre.diagrama {
+  background: none;
+  border-left: none;
+  font-size: 7.6pt;
+  padding: 0;
+  text-align: left;
+}
+
+.footnotes {
+  font-size: 8.6pt;
+  border-top: 0.6pt solid #d5dcde;
+  margin-top: 1.6em;
+  padding-top: 0.5em;
+}
+
+.footnotes hr { display: none; }
+
+/* Fim de capítulo: evita que o último parágrafo fique sozinho na página. */
+h1 { page-break-after: avoid; }
+

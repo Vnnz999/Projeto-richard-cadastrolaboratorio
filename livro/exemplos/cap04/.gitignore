@@ -1,0 +1,2 @@
+# Banco criado quando o exemplo roda com `php -S` (sem volume Docker).
+*.sqlite

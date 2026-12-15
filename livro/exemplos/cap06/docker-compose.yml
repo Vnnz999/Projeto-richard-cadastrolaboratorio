@@ -1,0 +1,32 @@
+services:
+  app:
+    image: php:8.3-apache
+    ports:
+      - "${PORTA:-8080}:80"
+    environment:
+      DB_PATH: /var/lib/cadastro/pessoas.sqlite
+    volumes:
+      - ./app:/var/www/html:ro
+      - dados:/var/lib/cadastro
+    command: sh -c "chown -R www-data:www-data /var/lib/cadastro && apache2-foreground"
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@fsockopen('127.0.0.1', 80) ? 0 : 1);"]
+      interval: 1s
+      retries: 20
+
+  testes:
+    image: php:8.3-apache
+    profiles: ["testes"]
+    depends_on:
+      app:
+        condition: service_healthy
+    environment:
+      APP_URL: http://app
+      DB_PATH: /var/lib/cadastro/pessoas.sqlite
+    volumes:
+      - ./tests:/testes:ro
+      - dados:/var/lib/cadastro
+    command: php /testes/rodar.php
+
+volumes:
+  dados:

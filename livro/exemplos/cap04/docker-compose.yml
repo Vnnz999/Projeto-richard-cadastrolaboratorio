@@ -1,0 +1,14 @@
+services:
+  app:
+    image: php:8.3-apache
+    ports:
+      - "${PORTA:-8080}:80"
+    environment:
+      DB_PATH: /var/lib/cadastro/pessoas.sqlite
+    volumes:
+      - ./app:/var/www/html
+      - dados:/var/lib/cadastro
+    command: sh -c "chown -R www-data:www-data /var/lib/cadastro && apache2-foreground"
+
+volumes:
+  dados:
